@@ -1,0 +1,31 @@
+all: false
+dir: './internal'
+filename: "mocks/{{.InterfaceName}}_mock.go"
+force-file-write: true
+formatter: goimports
+include-auto-generated: false
+log-level: info
+structname: '{{.Mock}}{{.InterfaceName}}'
+recursive: false
+require-template-schema-exists: true
+
+packages:
+  l4.3/internal/service:
+    config:
+      all: false
+      pkgname: 'mocks'
+    interfaces:
+      EventService:
+  l4.3/internal/repository:
+    config:
+      all: false
+      pkgname: 'mocks'
+    interfaces:
+      EventRepository:
+
+  l4.3/internal/client/db:
+    config:
+      all: false
+      pkgname: 'mocks'
+    interfaces:
+      TxManager:

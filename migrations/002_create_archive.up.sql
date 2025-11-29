@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS archive(
+    id UUID PRIMARY KEY,
+    user_id UUID NOT NULL,
+    text_event TEXT,
+    date_event TIMESTAMP WITH TIME ZONE NOT NULL,
+    archived_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL
+);

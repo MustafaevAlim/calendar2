@@ -1,0 +1,341 @@
+openapi: "3.0.0"
+info:
+  title: Calendar
+  version: "1.0.0"
+  description: API для управления событиями
+paths:
+  
+  /create_event:
+    post:
+      tags:
+        - Управление событиями
+      summary: Создать событие
+      requestBody:
+        description: Событие для создания
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventInCreate'
+      responses:
+        '200':
+          description: Событие успешно создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '400':
+          description: Некорректные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /update_event:
+    post:
+      tags:
+        - Управление событиями
+      summary: Обновить событие
+      description: Обновляет существующее событие с переданными данными
+      requestBody:
+        description: Объект события для обновления
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventInUpdate'
+      responses:
+        '200':
+          description: Данные успешно обновлены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '400':
+          description: Некорректный запрос (ошибка валидации JSON)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Событие не найдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Ошибка сервиса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /delete_event:
+    post:
+      tags:
+        - Управление событиями
+      summary: Удалить событие
+      description: Удаляет событие по идентификаторам пользователя и события
+      requestBody:
+        description: Объект с идентификаторами события и пользователя
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventInDelete'
+      responses:
+        '200':
+          description: Событие успешно удалено
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: string
+                    example: "событие удалено"
+        '400':
+          description: Некорректный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Внутренняя ошибка сервиса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Эндпоинты получения событий обновлены для приема user_id как string (UUID)
+  /events_for_day:
+    get:
+      tags:
+        - Получение событий
+      summary: Получить события за день
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          description: UUID пользователя
+          schema:
+            type: string
+            format: uuid
+        - name: range
+          in: query
+          required: true
+          description: Период событий
+          schema:
+            type: string
+            enum: ["day"] 
+            default: "day"
+      responses:
+        '200':
+          description: Список событий
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+        '400':
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Ошибка сервиса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /events_for_week:
+    get:
+      tags:
+        - Получение событий
+      summary: Получить события за неделю
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          description: UUID пользователя
+          schema:
+            type: string
+            format: uuid
+        - name: range
+          in: query
+          required: true
+          description: Период событий
+          schema:
+            type: string
+            enum: ["week"]  # Только "day" пройдет валидацию
+            default: "week"
+      responses:
+        '200':
+          description: Список событий
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+        '400':
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Ошибка сервиса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /events_for_month:
+    get:
+      tags:
+        - Получение событий
+      summary: Получить события за месяц
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          description: UUID пользователя
+          schema:
+            type: string
+            format: uuid
+        - name: range
+          in: query
+          required: true
+          description: Период событий
+          schema:
+            type: string
+            enum: ["month"]  # Только "day" пройдет валидацию
+            default: "month"
+      responses:
+        '200':
+          description: Список событий
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+        '400':
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Ошибка сервиса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    # Соответствует структуре EventInCreate
+    EventInCreate:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          description: UUID пользователя
+        text_event:
+          type: string
+          description: Описание события
+        date_event:
+          type: string
+          format: date-time
+          description: Время события
+          example: "2025-11-28T14:00:00Z"
+        notification_time:
+          type: string
+          format: date-time
+          nullable: true
+          description: Время напоминания (опционально)
+      required:
+        - user_id
+        - text_event
+        - date_event
+
+    # Соответствует структуре EventInUpdate
+    EventInUpdate:
+      type: object
+      properties:
+        event_id:
+          type: string
+          format: uuid
+          description: UUID события
+        user_id:
+          type: string
+          format: uuid
+          description: UUID пользователя
+        text_event:
+          type: string
+        date_event:
+          type: string
+          format: date-time
+        notification_time:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - event_id
+        - user_id
+        - text_event
+        - date_event
+
+    # Соответствует структуре EventInDelete
+    EventInDelete:
+      type: object
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+      required:
+        - event_id
+        - user_id
+
+    # Соответствует структуре Event (ответ сервера)
+    Event:
+      type: object
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        text_event:
+          type: string
+        sent:
+          type: bool
+        notification_time:
+          type: string
+          format: date-time
+        date_event:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "описание ошибки"
